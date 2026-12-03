@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FM Link with Pre-emphasis / De-emphasis</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fffdf8;--ink:#1d1d1b;--mute:#6b675e;--line:#d8d3c6;--acc:#9a3f10;--blue:#1f5f8b;--grn:#3d7a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#201f1d;--ink:#ece8de;--mute:#9b968a;--line:#3a3833;--acc:#e0884f;--blue:#6fb0dc;--grn:#8fc98b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--card:#201f1d;--ink:#ece8de;--mute:#9b968a;--line:#3a3833;--acc:#e0884f;--blue:#6fb0dc;--grn:#8fc98b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.15rem;margin:24px 0 6px}
+p.sub{color:var(--mute);margin:0 0 16px;font-size:.95rem}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+nav button{font:inherit;background:none;border:0;padding:8px 14px;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px;margin-bottom:14px}
+.scroll{overflow-x:auto}
+svg text{font-family:Georgia,serif;fill:var(--ink);font-size:13px}
+svg .m{fill:var(--mute);font-size:11.5px}
+.box{fill:var(--card);stroke:var(--ink);stroke-width:1.2}
+.hl{fill:var(--card);stroke:var(--acc);stroke-width:2.2}
+.ln{stroke:var(--ink);stroke-width:1.2;fill:none}
+.grp{fill:none;stroke:var(--mute);stroke-dasharray:5 4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:.9rem}
+label span{float:right;font-family:ui-monospace,Menlo,monospace;color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+canvas{width:100%;height:190px;display:block}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.r{font-family:ui-monospace,Menlo,monospace}
+.note{color:var(--mute);font-size:.88rem}
+button.go{font:inherit;padding:6px 12px;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:3px;cursor:pointer}
+.step{border-top:1px solid var(--line);padding:12px 0 4px}.step h3{font-size:1rem;margin:0 0 2px}.step p{margin:0 0 6px;color:var(--mute);font-size:.9rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:800px){.three{grid-template-columns:1fr}}
+.step canvas,.three canvas{height:170px}
+:root{--red:#b3321f}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--red:#ef7b6a}}:root[data-theme="dark"]{--red:#ef7b6a}
+</style>
+</head>
+<body>
+<main>
+<h1>FM Communication Link with Pre-emphasis / De-emphasis</h1>
+<p class="sub">Project B · Software-defined communication systems</p>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="a">Block diagram</button>
+<button role="tab" aria-selected="false" data-t="b">Step-by-step simulation</button>
+</nav>
+
+<section id="a">
+<div class="card scroll">
+<svg viewBox="0 0 960 250" style="min-width:820px;width:100%" role="img" aria-label="FM link block diagram">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" style="color:var(--ink)"/></marker></defs>
+<rect class="grp" x="10" y="30" width="400" height="120" rx="6"/><text class="m" x="20" y="48">TRANSMITTER</text>
+<rect class="grp" x="550" y="30" width="400" height="120" rx="6"/><text class="m" x="560" y="48">RECEIVER</text>
+<!-- transmitter -->
+<rect class="box" x="20" y="70" width="100" height="56"/><text x="70" y="94" text-anchor="middle">Message</text><text x="70" y="111" text-anchor="middle">source m(t)</text>
+<rect class="hl" x="160" y="70" width="110" height="56"/><text x="215" y="94" text-anchor="middle">Pre-emphasis</text><text class="m" x="215" y="111" text-anchor="middle">H = 1 + jωτ</text>
+<rect class="box" x="305" y="70" width="95" height="56"/><text x="352" y="94" text-anchor="middle">FM</text><text x="352" y="111" text-anchor="middle">modulator</text>
+<!-- receiver -->
+<rect class="box" x="560" y="70" width="95" height="56"/><text x="607" y="94" text-anchor="middle">FM</text><text x="607" y="111" text-anchor="middle">demodulator</text>
+<rect class="hl" x="695" y="70" width="110" height="56"/><text x="750" y="94" text-anchor="middle">De-emphasis</text><text class="m" x="750" y="111" text-anchor="middle">H = 1/(1 + jωτ)</text>
+<rect class="box" x="840" y="70" width="100" height="56"/><text x="890" y="94" text-anchor="middle">Low-pass</text><text x="890" y="111" text-anchor="middle">filter (W)</text>
+<!-- arrows -->
+<g class="ln" style="color:var(--ink)"><path d="M120,98H158" marker-end="url(#ar)"/><path d="M270,98H303" marker-end="url(#ar)"/><path d="M400,98H440" marker-end="url(#ar)"/>
+<path d="M520,98H558" marker-end="url(#ar)"/><path d="M655,98H693" marker-end="url(#ar)"/><path d="M805,98H838" marker-end="url(#ar)"/><path d="M940,98H955"/></g>
+<!-- channel -->
+<circle class="box" cx="480" cy="98" r="16"/><text x="480" y="103" text-anchor="middle" style="font-size:18px">+</text>
+<text class="m" x="480" y="72" text-anchor="middle">channel</text>
+<path class="ln" d="M480,200V116" marker-end="url(#ar)"/><text x="480" y="218" text-anchor="middle">AWGN n(t)</text>
+<text class="m" x="480" y="234" text-anchor="middle">noise added only here</text>
+<!-- signal labels -->
+<text class="m" x="140" y="90" text-anchor="middle">m</text><text class="m" x="286" y="90" text-anchor="middle">m′</text><text class="m" x="420" y="90" text-anchor="middle">s(t)</text>
+<text class="m" x="540" y="90" text-anchor="middle">r(t)</text><text class="m" x="675" y="90" text-anchor="middle">m′+n′</text><text class="m" x="822" y="90" text-anchor="middle">m̂+n″</text>
+<text x="70" y="190" class="m">m(t): original baseband</text>
+<text x="70" y="208" class="m">m′: high frequencies boosted, then scaled to same peak</text>
+<text x="70" y="226" class="m">m̂: recovered message</text>
+</svg>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">Where the two devices sit</h2>
+<p><b>Pre-emphasis</b> is a high-pass-like filter placed <i>just before the FM modulator</i> at the transmitter. <b>De-emphasis</b> is its exact inverse (a first-order low-pass) placed <i>just after the FM demodulator</i> at the receiver. Because the two are inverses, the message passes through unchanged. The channel noise only meets the de-emphasis filter, so it is attenuated.</p>
+<h2>Why it helps</h2>
+<p>After an FM discriminator, noise power spectral density rises with f² (the “triangular/parabolic” noise), so high message frequencies suffer most. Audio-like messages have little energy at high frequencies, so the high-frequency end has the worst SNR. Pre-emphasis lifts those components before modulation; de-emphasis then pushes them back down and cuts the noise with them. With τ = 75 µs the corner is f₀ = 1/(2πτ) ≈ 2.1 kHz.</p>
+<p>Ideal improvement for a flat-spectrum message: I = (W/f₀)³ / (3[(W/f₀) − arctan(W/f₀)]) ≈ 13 dB for W = 15 kHz. Real messages with a falling spectrum, and a fixed peak deviation, give less.</p>
+</div>
+
+<div class="card">
+<canvas id="resp" height="220" style="height:220px"></canvas>
+<p class="note" style="margin:6px 0 0">Filter responses (dB) and noise PSD at the discriminator output before and after de-emphasis, relative to its value at 15 kHz. Dotted line: W = 15 kHz.</p>
+</div>
+</section>
+
+<section id="b" hidden>
+<div class="card">
+<p style="margin-top:0">One message, one noise sample, sent through the link twice: first as <b>plain FM</b> (A), then with <b>pre-emphasis before the modulator and de-emphasis after the demodulator</b> (B). Each step shows the signal in time (left) and its spectrum (right). Section C compares the two. Change the settings and everything re-runs.</p>
+<div class="grid">
+<label>Tone 1 (low) frequency <span id="v1"></span><input id="f1" type="range" min="500" max="5000" step="100" value="2000"></label>
+<label>Tone 2 (high) frequency <span id="v2"></span><input id="f2" type="range" min="6000" max="15000" step="500" value="12000"></label>
+<label>Tone 2 amplitude (tone 1 = 1) <span id="v3"></span><input id="a2" type="range" min="0.05" max="1" step="0.05" value="0.2"></label>
+<label>Peak deviation Δf <span id="v4"></span><input id="dv" type="range" min="10000" max="60000" step="5000" value="50000"></label>
+<label>Time constant τ <span id="v5"></span><input id="tu" type="range" min="10" max="200" step="5" value="75"></label>
+<label>Carrier-to-noise ratio (in 15 kHz) <span id="v6"></span><input id="cn" type="range" min="10" max="40" step="1" value="20"></label>
+</div>
+<p style="margin:12px 0 0"><button class="go" id="rn">New noise sample</button> <span class="note">Black = original message · grey = plain FM · orange = with emphasis · red = noise</span></p>
+</div>
+<div class="card"><h2 style="margin-top:0">A. Plain FM (no emphasis)</h2><div id="stA"></div></div>
+<div class="card"><h2 style="margin-top:0">B. FM with pre-emphasis and de-emphasis</h2><div id="stB"></div></div>
+<div class="card"><h2 style="margin-top:0">C. Comparison</h2><div id="sum" style="margin-bottom:10px"></div>
+<div class="three"><div><b>(a) Noise in the recovered signal</b><canvas id="ca"></canvas></div><div><b>(b) Noise spectrum at the output</b><canvas id="cb"></canvas></div><div><b>(c) SNR per tone and overall</b><canvas id="cc"></canvas></div></div>
+<div class="three" style="margin-top:12px"><div><b>(d) Output SNR vs channel quality</b><canvas id="cd"></canvas></div><div><b>(e) Noise removed, by frequency</b><canvas id="ce"></canvas></div><div><b>(f) Summary</b><table id="tb" style="margin-top:6px"></table></div></div>
+<p class="note" id="cnote" style="margin-top:10px"></p></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['a','b'].forEach(k=>$(k).hidden=(k!==b.dataset.t));
+  draw();
+});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function setup(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,w,h]}
+
+/* ---- response plot ---- */
+function drawResp(){
+  const c=$('resp');if(!c.clientWidth)return;const[g,w,h]=setup(c);
+  const L=40,B=h-22,T=8,R=w-8,y0=-40,y1=25,f0=1/(2*Math.PI*75e-6);
+  const X=f=>L+(f/30e3)*(R-L),Y=v=>B-((v-y0)/(y1-y0))*(B-T);
+  g.strokeStyle=css('--line');g.fillStyle=css('--mute');g.font='11px Georgia';g.lineWidth=1;
+  for(let v=-40;v<=20;v+=20){g.beginPath();g.moveTo(L,Y(v));g.lineTo(R,Y(v));g.stroke();g.fillText(v,6,Y(v)+4)}
+  for(let f=0;f<=30;f+=5)g.fillText(f+' kHz',X(f*1e3)-14,h-6);
+  g.setLineDash([2,3]);g.beginPath();g.moveTo(X(15e3),T);g.lineTo(X(15e3),B);g.stroke();g.setLineDash([]);
+  const cur=(fn,col)=>{g.strokeStyle=col;g.lineWidth=2;g.beginPath();for(let f=1e3;f<=30e3;f+=250){const v=fn(f);f==1e3?g.moveTo(X(f),Y(v)):g.lineTo(X(f),Y(v))}g.stroke();};
+  const q=f=>1+(f/f0)**2;
+  cur(f=>10*Math.log10(q(f)),css('--acc'));
+  cur(f=>-10*Math.log10(q(f)),css('--blue'));
+  cur(f=>20*Math.log10(f/15e3),css('--mute'));
+  cur(f=>20*Math.log10(f/15e3)-10*Math.log10(q(f)),css('--grn'));
+  const lg=[['pre-emphasis |H|','--acc'],['de-emphasis |H|','--blue'],['noise PSD at discriminator','--mute'],['noise PSD after de-emphasis','--grn']];
+  lg.forEach((l,i)=>{g.fillStyle=css(l[1]);g.fillRect(L+10,T+6+i*15,12,3);g.fillStyle=css('--ink');g.fillText(l[0],L+28,T+11+i*15)});
+}
+
+/* ---- simulation ---- */
+const fs=480e3,N=32768,W=15e3,K=2400;
+let nre=null,nim=null;
+function newNoise(){nre=new Float64Array(N);nim=new Float64Array(N);for(let i=0;i<N;i++){const u=Math.random()||1e-12,v=Math.random(),r=Math.sqrt(-Math.log(u));nre[i]=r*Math.cos(6.2832*v);nim[i]=r*Math.sin(6.2832*v)}}
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let l=2;l<=n;l<<=1){const a=-2*Math.PI/l,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=l){let cr=1,ci=0;for(let k=0;k<l/2;k++){const u=i+k,v=u+l/2,tr=re[v]*cr-im[v]*ci,ti=re[v]*ci+im[v]*cr;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function filt(x,g){const re=Float64Array.from(x),im=new Float64Array(N);fft(re,im);
+ for(let k=0;k<N;k++){const fr=(k<N/2?k:k-N)*fs/N,q=g(fr),r=re[k],i=im[k];re[k]=r*q[0]-i*q[1];im[k]=r*q[1]+i*q[0]}
+ for(let k=0;k<N;k++)im[k]=-im[k];fft(re,im);const o=new Float64Array(N);for(let k=0;k<N;k++)o[k]=re[k]/N;return o}
+function link(P,m,emph,cnr){
+  const wt=f=>2*Math.PI*f*P.tau;let x=m,g=1;
+  if(emph){const raw=filt(m,f=>[1,wt(f)]);let pk=0;for(const v of raw)pk=Math.max(pk,Math.abs(v));g=pk;x=raw.map(v=>v/pk)}
+  const sre=new Float64Array(N),sim_=new Float64Array(N),rre=new Float64Array(N),rim=new Float64Array(N),d=new Float64Array(N);
+  const sg=Math.sqrt(fs/(W*Math.pow(10,cnr/10)));let ph=0;
+  for(let n=0;n<N;n++){ph+=2*Math.PI*P.dev*x[n]/fs;sre[n]=Math.cos(ph);sim_[n]=Math.sin(ph);rre[n]=sre[n]+sg*nre[n];rim[n]=sim_[n]+sg*nim[n]}
+  for(let n=1;n<N;n++){d[n]=Math.atan2(rim[n]*rre[n-1]-rre[n]*rim[n-1],rre[n]*rre[n-1]+rim[n]*rim[n-1])*fs/(2*Math.PI*P.dev)}d[0]=d[1];
+  const yd=emph?filt(d,f=>{const w=wt(f),q=1+w*w;return[1/q,-w/q]}).map(v=>v*g):d;
+  const y=filt(yd,f=>[Math.abs(f)<=W?1:0,0]),e=y.map((v,i)=>v-m[i]);
+  return{x,g,s:{re:sre,im:sim_},r:{re:rre,im:rim},d,y,e,et:e.slice(K,N-K)}}
+function psd(x,L=2048){const cx=!(x instanceof Float64Array),n=cx?x.re.length:x.length,hop=L/2,ns=Math.floor((n-L)/hop)+1,P=new Float64Array(L),w=new Float64Array(L);let sw=0;
+  for(let i=0;i<L;i++){w[i]=.5-.5*Math.cos(2*Math.PI*i/L);sw+=w[i]*w[i]}
+  for(let s=0;s<ns;s++){const re=new Float64Array(L),im=new Float64Array(L);for(let i=0;i<L;i++){re[i]=w[i]*(cx?x.re[s*hop+i]:x[s*hop+i]);if(cx)im[i]=w[i]*x.im[s*hop+i]}fft(re,im);for(let k=0;k<L;k++)P[k]+=re[k]*re[k]+im[k]*im[k]}
+  const sc=1/(ns*fs*sw),f=[],p=[];
+  if(!cx){for(let k=0;k<=L/2;k++){f.push(k*fs/L/1e3);p.push(2*P[k]*sc)}}
+  else{for(let k=-L/2;k<L/2;k++){f.push(k*fs/L/1e3);p.push(P[(k+L)%L]*sc)}}
+  return{f,p}}
+const dB=a=>a.map(v=>10*Math.log10(v+1e-20));
+function tick(lo,hi,n){const r=(hi-lo)/n,pw=Math.pow(10,Math.floor(Math.log10(r))),q=r/pw,st=(q<1.5?1:q<3?2:q<7?5:10)*pw,o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(6));return o}
+function chart(c,o){
+  if(!c.clientWidth)return;const[g,w,h]=setup(c),L=44,R=w-8,T=8,B=h-26,ink=css('--ink'),mu=css('--mute'),ln=css('--line');
+  const[x0,x1]=o.xlim;let lo=1e99,hi=-1e99;
+  if(o.ylim){lo=o.ylim[0];hi=o.ylim[1]}else{for(const s of o.series)for(let i=0;i<s.x.length;i++)if(s.x[i]>=x0&&s.x[i]<=x1){const y=s.y[i];if(y<lo)lo=y;if(y>hi)hi=y}
+    if(o.span)lo=Math.max(lo,hi-o.span);const pd=(hi-lo)*.06||1;lo-=pd;hi+=pd}
+  const X=v=>L+(v-x0)/(x1-x0)*(R-L),Y=v=>B-(v-lo)/(hi-lo)*(B-T);
+  g.font='11px Georgia';g.lineWidth=1;
+  tick(lo,hi,4).forEach(v=>{g.strokeStyle=ln;g.beginPath();g.moveTo(L,Y(v));g.lineTo(R,Y(v));g.stroke();g.fillStyle=mu;g.fillText(+v.toFixed(2),3,Y(v)+4)});
+  tick(x0,x1,5).forEach(v=>{g.fillStyle=mu;g.fillText(+v.toFixed(2),X(v)-8,B+13)});
+  g.fillStyle=mu;g.fillText(o.xl||'',R-g.measureText(o.xl||'').width,h-3);g.fillText(o.yl||'',L+3,T+10);
+  g.save();g.beginPath();g.rect(L,T,R-L,B-T);g.clip();
+  (o.vl||[]).forEach(v=>{g.setLineDash([2,3]);g.strokeStyle=mu;g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),B);g.stroke();g.setLineDash([])});
+  if(o.zero){g.strokeStyle=mu;g.beginPath();g.moveTo(L,Y(0));g.lineTo(R,Y(0));g.stroke()}
+  if(o.band){const b=o.band;g.globalAlpha=.3;g.fillStyle=css('--grn');g.beginPath();b.x.forEach((v,i)=>i?g.lineTo(X(v),Y(b.top[i])):g.moveTo(X(v),Y(b.top[i])));for(let i=b.x.length-1;i>=0;i--)g.lineTo(X(b.x[i]),Y(Math.min(b.top[i],b.bot[i])));g.fill();g.globalAlpha=1}
+  for(const s of o.series){g.strokeStyle=s.col;g.lineWidth=s.w||1.4;g.setLineDash(s.dash||[]);g.beginPath();s.x.forEach((v,i)=>i?g.lineTo(X(v),Y(s.y[i])):g.moveTo(X(v),Y(s.y[i])));g.stroke();g.setLineDash([])}
+  g.restore();
+  let lx=R-4;o.series.concat(o.band?[{label:'noise removed',col:css('--grn')}]:[]).slice().reverse().forEach(s=>{if(!s.label)return;const tw=g.measureText(s.label).width;g.fillStyle=ink;g.fillText(s.label,lx-tw,T+10+(o.legY||0));g.fillStyle=s.col;g.fillRect(lx-tw-16,T+4+(o.legY||0),12,4);lx-=tw+24})}
+function bars(c,labels,a,b){if(!c.clientWidth)return;const[g,w,h]=setup(c),L=10,R=w-6,B=h-34,T=22,mx=Math.max(...a,...b)*1.12,gw=(R-L)/labels.length;g.font='11px Georgia';
+  labels.forEach((l,i)=>{const cx=L+gw*(i+.5),bw=gw*.3;[[a[i],css('--mute'),-bw],[b[i],css('--acc'),0]].forEach(([v,col,off])=>{const hh=Math.max(0,v)/mx*(B-T);g.fillStyle=col;g.fillRect(cx+off,B-hh,bw,hh);g.fillStyle=css('--ink');g.fillText(v.toFixed(1),cx+off+bw/2-10,B-hh-3)});g.fillStyle=css('--mute');const ls=l.split('|');ls.forEach((t,j)=>g.fillText(t,cx-g.measureText(t).width/2,B+13+j*12))});
+  g.fillStyle=css('--mute');g.fillRect(R-150,6,10,5);g.fillStyle=css('--ink');g.fillText('plain',R-136,12);g.fillStyle=css('--acc');g.fillRect(R-90,6,10,5);g.fillStyle=css('--ink');g.fillText('emphasis',R-76,12)}
+const tms=(n0,len)=>Array.from({length:len},(_,i)=>(n0+i)/fs*1e3);
+const COL={m:()=>css('--ink'),a:()=>css('--mute'),b:()=>css('--acc'),n:()=>css('--red')};
+function T_(id,list,n0,len,yl){const x=tms(n0,len);chart($(id),{xlim:[x[0],x[len-1]],xl:'time (ms)',yl,series:list.map(q=>({x,y:Array.from(q[0].slice(n0,n0+len)),label:q[1],col:q[2](),w:q[3]||1.4}))})}
+function S_(id,list,rf){chart($(id),{xlim:rf?[-150,150]:[0,20],xl:'kHz',yl:'dB',span:rf?95:100,vl:rf?[]:[15],series:list.map(q=>{const p=psd(q[0]);return{x:p.f,y:dB(p.p),label:q[1],col:q[2](),w:1.1}})})}
+const stepsA=[['Step 1: message m(t)','Two tones added together: a low tone and a weak high tone.'],['Step 2: FM modulator','The carrier frequency follows the message. Spectrum width is about 2(Δf + W).'],['Step 3: channel adds noise','Received signal = transmitted + noise. The noise floor spreads over the whole spectrum.'],['Step 4: FM demodulator output','Message + noise. Noise power rises with frequency (about f²), so the high tone is closest to it.'],['Step 5: low-pass filter at 15 kHz','Removes everything outside the message band. This is the recovered message.'],['Step 6: the noise itself','Noise = recovered − original, shown in time and in frequency.']];
+const stepsB=[['Step 1: same message m(t)','Identical message to run A.'],['Step 2: PRE-EMPHASIS (just before the modulator)','Boosts high frequencies, then rescales to peak 1 so the deviation and bandwidth do not change.'],['Step 3: FM modulator','Same peak deviation as plain FM, so the spectrum is the same width.'],['Step 4: channel adds the SAME noise','Noise is added after pre-emphasis, so it is not boosted.'],['Step 5: FM demodulator output','Pre-emphasised message + the same noise. The high tone now sits higher above the noise.'],['Step 6: DE-EMPHASIS (just after the demodulator) + low-pass','Inverse filter: tones return to their original level, noise is cut at high frequencies.'],['Step 7: the noise itself','Compare with step 6 of run A: less noise at high frequency.']];
+function build(id,pre,steps){$(id).innerHTML=steps.map((s,i)=>`<div class="step"><h3>${s[0]}</h3><p id="${pre}n${i}">${s[1]}</p><div class="two"><canvas id="${pre}t${i}"></canvas><canvas id="${pre}s${i}"></canvas></div></div>`).join('')}
+function readP(){return{f1:+$('f1').value,f2:+$('f2').value,a2:+$('a2').value,dev:+$('dv').value,tau:+$('tu').value*1e-6,cnr:+$('cn').value}}
+function toneSnr(p,fk,a,mx){let s=0;const df=p.f[1]-p.f[0];for(let i=0;i<p.f.length;i++)if(Math.abs(p.f[i]-fk/1e3)<=.5)s+=p.p[i]*df*1e3;return 10*Math.log10((a/mx)**2/2/s)}
+function sim(){
+  if(!nre)newNoise();const P=readP();
+  $('v1').textContent=P.f1/1e3+' kHz';$('v2').textContent=P.f2/1e3+' kHz';$('v3').textContent=P.a2.toFixed(2);$('v4').textContent=P.dev/1e3+' kHz';$('v5').textContent=P.tau*1e6+' µs';$('v6').textContent=P.cnr+' dB';
+  const m=new Float64Array(N);let mx=0;for(let n=0;n<N;n++){const t=n/fs;m[n]=Math.sin(2*Math.PI*P.f1*t)+P.a2*Math.sin(2*Math.PI*P.f2*t);mx=Math.max(mx,Math.abs(m[n]))}for(let n=0;n<N;n++)m[n]/=mx;
+  const A=link(P,m,false,P.cnr),B=link(P,m,true,P.cnr),sl=K,len=Math.round(2e-3*fs),cz=Math.round(.2e-3*fs),f0=1/(2*Math.PI*P.tau)/1e3;
+  const rms=x=>Math.sqrt(x.reduce((s,v)=>s+v*v,0)/x.length),mm=m.slice(K,N-K),snr=e=>10*Math.log10(mm.reduce((s,v)=>s+v*v,0)/mm.length/(rms(e)**2));
+  const df=P.dev/1e3,F=COL;
+  // A
+  T_('At0',[[m,'message',F.m,1.6]],sl,len,'amplitude');S_('As0',[[m,'message',F.m]],false);
+  T_('At1',[[m.map(v=>v*df),'frequency offset (kHz)',F.a,1.6]],sl,len,'kHz');S_('As1',[[A.s,'FM signal',F.a]],true);
+  T_('At2',[[A.s.re,'transmitted Re{s}',F.a,1.6],[A.r.re,'received Re{r}',F.n,1.1]],sl,cz,'amplitude');S_('As2',[[A.s,'before channel',F.a],[A.r,'after channel',F.n]],true);
+  T_('At3',[[m,'original',F.m,1.6],[A.d,'demodulator output',F.n,.9]],sl,len,'amplitude');S_('As3',[[A.d,'demodulator output',F.n]],false);
+  T_('At4',[[m,'original',F.m,1.6],[A.y,'recovered',F.a,1.2]],sl,len,'amplitude');S_('As4',[[A.y,'recovered',F.a]],false);
+  T_('At5',[[A.e,'noise',F.n,1]],sl,len,'error');S_('As5',[[A.et,'noise spectrum',F.n]],false);
+  // B
+  const h1=Math.hypot(1,2*Math.PI*P.f1*P.tau),h2=Math.hypot(1,2*Math.PI*P.f2*P.tau);
+  T_('Bt0',[[m,'message',F.m,1.6]],sl,len,'amplitude');S_('Bs0',[[m,'message',F.m]],false);
+  T_('Bt1',[[m,'original',F.m,1.2],[B.x,'after pre-emphasis',F.b,1.6]],sl,len,'amplitude');S_('Bs1',[[m,'before',F.m],[B.x,'after pre-emphasis',F.b]],false);
+  $('Bn1').textContent='Pre-emphasis gain: '+(20*Math.log10(h1)).toFixed(1)+' dB at tone 1, '+(20*Math.log10(h2)).toFixed(1)+' dB at tone 2. The signal is then divided by '+B.g.toFixed(2)+' so its peak is 1 again, so the deviation and bandwidth stay the same.';
+  T_('Bt2',[[B.x.map(v=>v*df),'frequency offset (kHz)',F.b,1.6]],sl,len,'kHz');S_('Bs2',[[A.s,'plain FM',F.a],[B.s,'with pre-emphasis',F.b]],true);
+  T_('Bt3',[[B.s.re,'transmitted Re{s}',F.b,1.6],[B.r.re,'received Re{r}',F.n,1.1]],sl,cz,'amplitude');S_('Bs3',[[B.s,'before channel',F.b],[B.r,'after channel',F.n]],true);
+  T_('Bt4',[[B.x,'pre-emphasised x(t)',F.b,1.6],[B.d,'demodulator output',F.n,.9]],sl,len,'amplitude');S_('Bs4',[[B.d,'demodulator output',F.n]],false);
+  T_('Bt5',[[m,'original',F.m,1.6],[B.y,'recovered',F.b,1.2]],sl,len,'amplitude');S_('Bs5',[[B.y,'recovered',F.b]],false);
+  T_('Bt6',[[B.e,'noise',F.n,1]],sl,len,'error');S_('Bs6',[[B.et,'noise spectrum',F.n]],false);
+  // C
+  const x2=tms(sl,len),pa=psd(A.et),pb=psd(B.et),ia=pa.f.map((v,i)=>i).filter(i=>pa.f[i]<=15&&pa.f[i]>0.1),da=dB(pa.p),db=dB(pb.p);
+  chart($('ca'),{xlim:[x2[0],x2[len-1]],xl:'time (ms)',yl:'error',series:[{x:x2,y:Array.from(A.e.slice(sl,sl+len)),col:F.a(),label:'plain FM',w:1.1},{x:x2,y:Array.from(B.e.slice(sl,sl+len)),col:F.b(),label:'emphasis',w:1.1}]});
+  chart($('cb'),{xlim:[0,20],xl:'kHz',yl:'dB',ylim:[Math.min(...ia.map(i=>db[i]))-8,Math.max(...ia.map(i=>da[i]))+6],vl:[15],band:{x:ia.map(i=>pa.f[i]),top:ia.map(i=>da[i]),bot:ia.map(i=>db[i])},series:[{x:pa.f,y:da,col:F.a(),label:'plain FM'},{x:pb.f,y:db,col:F.b(),label:'emphasis'}]});
+  const a1=P.f1,a2=P.f2,sa=[toneSnr(pa,a1,1,mx),toneSnr(pa,a2,P.a2,mx),snr(A.et)],sb=[toneSnr(pb,a1,1,mx),toneSnr(pb,a2,P.a2,mx),snr(B.et)];
+  bars($('cc'),[(a1/1e3)+' kHz|low tone',(a2/1e3)+' kHz|high tone','whole|signal'],sa,sb);
+  const cns=[10,14,18,20,22,24,26,30],lA=[],lB=[];cns.forEach(c=>{lA.push(snr(link(P,m,false,c).et));lB.push(snr(link(P,m,true,c).et))});
+  chart($('cd'),{xlim:[10,30],xl:'CNR (dB)',yl:'SNR dB',series:[{x:cns,y:lA,col:F.a(),label:'plain FM',w:1.8},{x:cns,y:lB,col:F.b(),label:'emphasis',w:1.8}],vl:[P.cnr]});
+  const fx=ia.map(i=>pa.f[i]),red=ia.map(i=>da[i]-db[i]),th=fx.map(f=>10*Math.log10(1+(f/f0)**2)-20*Math.log10(B.g));
+  chart($('ce'),{xlim:[0,15],xl:'kHz',yl:'dB',zero:true,series:[{x:fx,y:red,col:css('--grn'),label:'measured',w:1.4},{x:fx,y:th,col:css('--ink'),label:'theory',w:1.2,dash:[4,3]}],legY:0});
+  const row=(n,a,b)=>`<tr><td>${n}</td><td class="r">${a}</td><td class="r">${b}</td></tr>`;
+  $('tb').innerHTML='<tr><th></th><th>plain FM</th><th>emphasis</th></tr>'+row('Noise RMS',rms(A.et).toFixed(4),rms(B.et).toFixed(4))+row('Overall SNR (dB)',sa[2].toFixed(1),sb[2].toFixed(1))+row('Low tone SNR (dB)',sa[0].toFixed(1),sb[0].toFixed(1))+row('High tone SNR (dB)',sa[1].toFixed(1),sb[1].toFixed(1))+row('Peak deviation (kHz)',df,df)+row('Carson BW (kHz)',2*(df+15),2*(df+15));
+  $('sum').innerHTML='<b>Result at this setting:</b> the high tone goes from <span class="r">'+sa[1].toFixed(1)+'</span> to <span class="r" style="color:var(--acc)">'+sb[1].toFixed(1)+' dB</span> ('+(sb[1]-sa[1]>=0?'+':'')+(sb[1]-sa[1]).toFixed(1)+' dB); the low tone changes by '+(sb[0]-sa[0]).toFixed(1)+' dB; overall '+(sb[2]-sa[2]>=0?'+':'')+(sb[2]-sa[2]).toFixed(1)+' dB. Bandwidth is unchanged.';
+  $('cnote').textContent='Noise is reduced where 10·log(1+(f/f0)²) exceeds the rescaling penalty 20·log(g) = '+(20*Math.log10(B.g)).toFixed(1)+' dB; below that frequency the noise actually rises slightly. Below about 20 dB CNR the FM threshold effect appears and emphasis stops helping.'}
+let tm;const sched=()=>{clearTimeout(tm);tm=setTimeout(sim,80)};
+function draw(){drawResp();if(!$('b').hidden)sim()}
+build('stA','A',stepsA);build('stB','B',stepsB);
+// canvas ids use pattern A t0 / A s0 -> rename for helper functions
+document.querySelectorAll('#stA canvas,#stB canvas').forEach(c=>{const m=c.id.match(/^([AB])([ts])(\d)$/);c.id=m[1]+m[2]+m[3]});
+document.querySelectorAll('#b input').forEach(i=>i.oninput=sched);
+$('rn').onclick=()=>{newNoise();sim()};
+addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(draw,100)});draw();
+</script>
+</body>
+</html>
